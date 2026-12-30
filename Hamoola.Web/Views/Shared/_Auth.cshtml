@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><partial name="_Head" /></head>
+<body>
+<script>/* حركة الباب بتطلع أول زيارة بس */try{if(sessionStorage.seen)document.body.classList.add('quick');sessionStorage.seen=1}catch{}</script>
+<div class="door" aria-hidden="true"><b>حمولة</b></div>
+<div class="page">
+    <header>
+        <b>حمولة</b><i></i><span>منصّة نقل الحمولات البرّية، الأردن</span>
+        <button class="pause again" id="again" type="button">عيد الحركة</button>
+        <button class="pause" id="pause" type="button">وقّف الحركة</button>
+    </header>
+    <main class="@ViewData["MainClass"]">
+        <div class="txt">
+            <h1><span><em>من المزرعة</em></span><span><em>للحدود.</em></span></h1>
+            <p class="lead">بدون سمسار. بدون قروبات واتساب.<br>التاجر بنزّل الحمولة، والشاحنة بتقدّم سعرها.</p>
+        </div>
+        @RenderBody()
+    </main>
+    <partial name="_Scene" />
+</div>
+<script src="~/js/scene.js" asp-append-version="true"></script>
+@RenderSection("Scripts", required: false)
+</body>
+</html>

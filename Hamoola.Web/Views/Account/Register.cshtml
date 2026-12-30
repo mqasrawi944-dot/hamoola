@@ -1,0 +1,22 @@
+@{
+    Layout = "_Auth"; ViewData["Title"] = "افتح حساب جديد"; ViewData["MainClass"] = "reg";
+    var lists = new
+    {
+        cities = Labels.Cities, makes = Labels.Makes, goods = Labels.Goods, volumes = Labels.Volumes,
+        trucks = Enum.GetValues<TruckType>().Select(t => new[] { t.ToString(), t.Ar() }),
+        regions = Enum.GetValues<Region>().Select(r => r.Ar())
+    };
+}
+<form class="card signup" id="signup" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div class="prog"><span id="pname"></span><span id="pnum"></span></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div id="panes"></div>
+    <button class="go" id="next">التالي</button>
+    <p class="msg" id="rmsg" role="alert"></p>
+    <div class="new" id="haveacc">عندك حساب؟ <a asp-action="Login">سجّل دخول</a></div>
+</form>
+@section Scripts {
+    <script type="application/json" id="lists">@Json.Serialize(lists)</script>
+    <script src="~/js/register.js" asp-append-version="true"></script>
+}

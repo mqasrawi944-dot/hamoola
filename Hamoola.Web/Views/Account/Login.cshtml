@@ -1,0 +1,18 @@
+@model LoginVm
+@{ Layout = "_Auth"; ViewData["Title"] = "تسجيل الدخول"; }
+<form class="card login" id="form" asp-action="Login" method="post">
+    <h2>أهلاً فيك</h2>
+    <p>ادخل برقم هاتفك وكلمة المرور</p>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label for="phone">رقم الهاتف</label>
+    <div class="f"><input id="phone" name="Phone" value="@Model.Phone" type="tel" inputmode="tel" autocomplete="username" placeholder="7X XXX XXXX"><span dir="ltr">+962</span></div>
+    <span asp-validation-for="Phone"></span>
+    <label for="pass">كلمة المرور</label>
+    <div class="f"><input id="pass" name="Password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور"><button type="button" id="show">إظهار</button></div>
+    <span asp-validation-for="Password"></span>
+    <a class="forgot" asp-action="Forgot">نسيت كلمة المرور؟</a>
+    <button class="go">دخول</button>
+    <div class="msg" asp-validation-summary="ModelOnly" role="alert"></div>
+    <div class="new">أول مرة هون؟ <a asp-action="Register">افتح حساب جديد</a></div>
+</form>
+@section Scripts { <script src="~/js/login.js" asp-append-version="true"></script> }

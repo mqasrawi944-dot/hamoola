@@ -1,0 +1,9 @@
+@model AppUser
+@{ ViewData["Title"] = "الشركة"; var c = Model.Company!; }
+<h1>@c.CompanyName</h1>
+<div class="half">
+    <div class="box"><h2>معلومات الشركة</h2>
+        <dl><dt>السجل التجاري</dt><dd>@c.CommercialReg</dd><dt>المسؤول</dt><dd>@Model.FullName</dd><dt>الهاتف</dt><dd><bdi dir="ltr">0@(Model.PhoneNumber)</bdi></dd><dt>المدينة</dt><dd>@Model.City</dd><dt>البضاعة</dt><dd>@c.GoodsTypes@(c.NeedsCooling ? " (بدها تبريد)" : "")</dd><dt>الوجهات</dt><dd>@c.Destinations</dd><dt>الشحنات بالشهر</dt><dd><bdi dir="ltr">@c.MonthlyVolume</bdi></dd><dt>موقع التحميل</dt><dd>@c.LoadingLocation</dd></dl></div>
+    <div class="box"><h2>الوثائق</h2><p>@(c.Status switch { VerificationStatus.Approved => "شركتك موثّقة، وحمولاتك بتظهر للسائقين.", VerificationStatus.Rejected => "في وثيقة مرفوضة. اقرأ السبب وارفعها من جديد.", _ => "عم نراجع وثائقك، وبيوصلك إشعار أول ما نخلص." })</p>
+        <div style="margin-top:12px"><partial name="_Documents" model="new DocsVm(Model, Labels.CompanyDocs, true)" /></div></div>
+</div>

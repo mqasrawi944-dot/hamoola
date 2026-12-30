@@ -1,0 +1,3 @@
+@model (string Title, string Text)
+@{ ViewData["Title"] = Model.Title; }
+<div class="box center"><h1>@Model.Title</h1><p>@Model.Text</p><a class="cta" href="/">الصفحة الرئيسية</a></div>

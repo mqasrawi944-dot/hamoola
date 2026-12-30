@@ -1,0 +1,23 @@
+@model CompanyLoadsVm
+@{ ViewData["Title"] = "حمولاتي"; }
+@if (Model.Company.Status != VerificationStatus.Approved)
+{
+    <div class="warn"><span>@if (Model.Company.Status == VerificationStatus.Rejected) { <b>في وثيقة بدها إعادة رفع.</b> } else { <b>شركتك قيد التوثيق.</b> } نزّل حمولاتك من هلأ، وبتظهر للسائقين بعد التوثيق.</span><a class="ghost s" asp-action="Profile">شوف وثائقك</a></div>
+}
+<div class="phead"><h1>حمولاتي</h1><a class="cta" asp-action="Create">نزّل حمولة</a></div>
+@if (Model.Loads.Count == 0)
+{
+    <div class="empty"><i></i><h2>لسا ما نزّلت ولا حمولة</h2><p>اكتب من وين لوين وشو البضاعة، والسائقين بيقدّموا أسعارهم.</p><a class="cta" asp-action="Create">نزّل أول حمولة</a></div>
+}
+<div class="list">
+    @foreach (var r in Model.Loads)
+    {
+        var l = r.Load; var late = l.Status == LoadStatus.Open && l.LoadDate < Clock.Today;
+        <a class="load" asp-action="Load" asp-route-id="@l.Id">
+            <div class="plate"><span>@l.FromCity</span><span>@l.ToCity<small>@l.DistanceKm.Num() كم</small></span></div>
+            <div><h3>@l.Goods</h3><div class="meta"><span>التحميل <b>@l.LoadDate.Day()</b></span><span><b>@l.Tons.Num()</b> طن</span><span>شاحنة <b>@l.TruckType.Ar()</b></span></div>
+                <span class="pill @(late ? "r" : l.Status.Pill())">@(late ? "راح موعدها" : r.Stage is { } s && s != TripStage.Delivered ? s.Ar(l) : l.Status.Ar())</span></div>
+            <div class="amt">@if (l.Status == LoadStatus.Open) { <span>العروض</span><b>@r.BidCount</b> } else { <span>المتوقع</span><b><bdi dir="ltr">@l.PriceMin.Num() – @l.PriceMax.Num()</bdi></b> }</div>
+        </a>
+    }
+</div>

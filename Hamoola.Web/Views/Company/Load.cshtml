@@ -1,0 +1,54 @@
+@model Load
+@{
+    ViewData["Title"] = Model.FromCity + " إلى " + Model.ToCity;
+    var bids = Model.Bids.Where(b => b.Status is BidStatus.Pending or BidStatus.Accepted).OrderBy(b => b.Amount).ToList();
+    var open = Model.Status == LoadStatus.Open;
+    var stages = new List<TripStage> { TripStage.Booked, TripStage.HeadingToPickup, TripStage.Loaded };
+    if (Model.BorderCrossing is not null) stages.Add(TripStage.AtBorder);
+    stages.Add(TripStage.Delivered);
+}
+<div class="phead"><h1>@Model.FromCity إلى @Model.ToCity</h1><span class="pill @Model.Status.Pill()">@Model.Status.Ar()</span></div>
+<div class="half">
+    <div class="box"><h2>@Model.Goods</h2>
+        <dl>
+            <dt>التحميل</dt><dd>@Model.LoadDate.Day()</dd><dt>الوزن</dt><dd>@Model.Tons.Num() طن</dd><dt>الشاحنة</dt><dd>@Model.TruckType.Ar()</dd>
+            <dt>الطريق</dt><dd>@Model.DistanceKm.Num() كم@(Model.BorderCrossing is null ? "" : "، " + Model.BorderCrossing)</dd>
+            <dt>السعر المتوقع</dt><dd>من @Model.PriceMin.Num() إلى @Model.PriceMax.Money()</dd>
+            @if (Model.Notes is not null) { <dt>ملاحظات</dt><dd>@Model.Notes</dd> }
+        </dl>
+        @if (open)
+        {
+            <div class="row" style="padding:0;box-shadow:none"><div class="acts">
+                @if (bids.Count == 0) { <a class="ghost s" asp-action="Edit" asp-route-id="@Model.Id">عدّل</a> }
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" data-ask="تلغي الحمولة؟ كل العروض عليها بتنرفض."><button class="ghost s">الغِ الحمولة</button></form>
+            </div></div>
+        }
+    </div>
+    <div>
+        @if (Model.Trip is { } t)
+        {
+            <div class="box"><h2>@t.Driver.User.FullName <span class="pill g">موثّق</span></h2>
+                <p>@t.Driver.Truck.Make @t.Driver.Truck.Model، لوحة <bdi dir="ltr">@t.Driver.Truck.Plate</bdi>، هاتف <b><bdi dir="ltr">0@(t.Driver.User.PhoneNumber)</bdi></b></p>
+                <ol class="steps">@foreach (var s in stages) { <li class="@(s <= t.Stage ? "ok" : "")">@s.Ar(Model)</li> }</ol>
+                <dl><dt>السعر المتفق عليه</dt><dd>@t.Price.Money()</dd></dl></div>
+        }
+        else if (open && bids.Count > 0)
+        {
+            <h2 style="margin-bottom:12px">@Labels.BidsText(bids.Count)، من الأرخص</h2>
+            <div class="list">
+                @foreach (var b in bids)
+                {
+                    <div class="row">
+                        <div><h3>@b.Driver.User.FullName</h3><div class="meta"><span>@b.Driver.Truck.Type.Ar() @b.Driver.Truck.MaxTons.Num() طن</span><span>@b.Driver.Truck.Make @b.Driver.Truck.Model @b.Driver.Truck.Year</span></div>@if (b.Note is not null) { <p>"@b.Note"</p> }</div>
+                        <span class="big">@b.Amount.Money()</span>
+                        <form asp-action="Accept" asp-route-id="@b.Id" asp-route-loadId="@Model.Id" method="post" data-ask="تقبل @b.Driver.User.FullName بـ @b.Amount.Money()؟ باقي العروض بتنرفض."><button class="cta">اقبل العرض</button></form>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty"><i></i><h2>@(open ? "لسا ما وصلت عروض" : "الحمولة ملغية")</h2><p>@(open ? "أول ما سائق يقدّم سعر، بيوصلك إشعار." : "بتقدر تنزّل حمولة جديدة أي وقت.")</p></div>
+        }
+    </div>
+</div>

@@ -1,0 +1,7 @@
+@model AppUser
+@{ var status = Model.Driver?.Status ?? Model.Company!.Status; }
+<div class="row">
+    <div><h3>@(Model.Company?.CompanyName ?? Model.FullName)</h3><div class="meta"><span>@(Model.Driver is null ? "شركة" : "سائق")</span><span>@Model.City</span><span><bdi dir="ltr">0@(Model.PhoneNumber)</bdi></span><span>سجّل @Model.CreatedAt.Ago()</span></div></div>
+    <span class="pill @status.Pill()">@status.Ar()</span>
+    <a class="ghost s" asp-controller="Owner" asp-action="Account" asp-route-id="@Model.Id">افتح</a>
+</div>

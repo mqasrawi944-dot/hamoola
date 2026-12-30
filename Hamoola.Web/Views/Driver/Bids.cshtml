@@ -1,0 +1,30 @@
+@model List<Bid>
+@{ ViewData["Title"] = "عروضي"; }
+<h1>عروضي</h1>
+@if (Model.Count == 0)
+{
+    <div class="empty" style="margin-top:16px"><i></i><h2>لسا ما قدّمت ولا عرض</h2><p>اختار حمولة وقدّم سعرك، والتاجر بيرد عليك هون.</p><a class="cta" asp-action="Index">شوف الحمولات</a></div>
+}
+<div class="list" style="margin-top:16px">
+    @foreach (var b in Model)
+    {
+        var l = b.Load;
+        <div class="row">
+            <div><h3>@l.FromCity إلى @l.ToCity</h3><div class="meta"><span>@l.Goods</span><span>@l.Tons.Num() طن</span><span>التحميل <b>@l.LoadDate.Day()</b></span>@if (b.Status == BidStatus.Accepted) { <span>@l.Company.CompanyName <b><bdi dir="ltr">0@(l.Company.User.PhoneNumber)</bdi></b></span> }</div></div>
+            <span class="pill @b.Status.Pill()">@b.Status.Ar()</span>
+            <span class="big">@b.Amount.Money()</span>
+            <div class="acts">
+                @if (b.Status == BidStatus.Accepted && l.Trip?.Stage == TripStage.Booked)
+                {
+                    <form asp-action="Start" asp-route-id="@l.Trip.Id" method="post"><button class="cta">ابدأ الرحلة</button></form>
+                }
+                else if (b.Status == BidStatus.Accepted) { <span class="meta">بالطريق</span> }
+                else if (b.Status == BidStatus.Pending)
+                {
+                    <a class="ghost s" asp-action="Index" asp-route-id="@l.Id" asp-route-All="true">عدّل</a>
+                    <form asp-action="Withdraw" asp-route-id="@b.Id" method="post" data-ask="تسحب عرضك؟"><button class="ghost s">اسحب</button></form>
+                }
+            </div>
+        </div>
+    }
+</div>

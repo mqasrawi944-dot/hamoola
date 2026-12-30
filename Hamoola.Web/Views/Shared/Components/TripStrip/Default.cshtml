@@ -1,0 +1,51 @@
+@model TripStripVm
+@{
+    var t = Model.Trip;
+    var stages = new List<TripStage> { TripStage.HeadingToPickup, TripStage.Loaded };
+    if (t?.Load.BorderCrossing is not null) stages.Add(TripStage.AtBorder);
+    stages.Add(TripStage.Delivered);
+    string Right(TripStage s) => $"clamp(8px,calc({14 + stages.IndexOf(s) * 72 / (stages.Count - 1)}% - var(--tw)/2),calc(100% - var(--tw) - 8px))";
+    var from = t is not null && Model.PreviousStage is int p && stages.Contains((TripStage)p) ? Right((TripStage)p) : null;
+    (int X, int Y)[] wheels = [(870, 254), (3615, 254), (4520, 254), (9260, 254), (10180, 254)];
+}
+<section class="trip" aria-label="رحلتك الحالية">
+    <svg class="hillz" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path fill="#dccb9f" d="M0 60Q240 0 520 46T1000 28T1440 52V110H0Z" /><path fill="#cdb986" d="M0 92Q360 48 760 84T1440 70V110H0Z" /></svg>
+    <div class="wrap">
+        @if (t is not null)
+        {
+            var next = Hamoola.Services.MarketService.Next(t.Stage, t.Load);
+            <div>
+                <h1>رحلتك: @t.Load.FromCity إلى @t.Load.ToCity</h1>
+                <p>@t.Load.Goods، @t.Load.Tons.Num() طن، بـ @t.Price.Money(). التاجر: @t.Load.Company.CompanyName <bdi dir="ltr">0@(t.Load.Company.User.PhoneNumber)</bdi></p>
+            </div>
+            <form asp-controller="Driver" asp-action="Advance" asp-route-id="@t.Id" method="post" data-ask="@(next == TripStage.Delivered ? "متأكد إنك سلّمت الحمولة؟" : null)">
+                <input type="hidden" name="from" value="@t.Stage" />
+                <button class="cta">@(next switch { TripStage.Loaded => "حمّلت البضاعة", TripStage.AtBorder => "وصلت " + t.Load.BorderCrossing, _ => "سلّمت الحمولة" })</button>
+            </form>
+        }
+        else if (Model.NextBooked is { } b)
+        {
+            <div><h1>رحلتك الجاي: @b.Load.FromCity إلى @b.Load.ToCity</h1><p>التحميل @b.Load.LoadDate.Day()، بـ @b.Price.Money()</p></div>
+            <form asp-controller="Driver" asp-action="Start" asp-route-id="@b.Id" method="post"><button class="cta">ابدأ الرحلة</button></form>
+        }
+        else
+        {
+            <div><h1>أهلاً @Model.DriverFirstName، شاحنتك فاضية</h1><p>@Labels.LoadsText(Model.Fitting) بتناسب شاحنتك هلأ</p></div>
+        }
+    </div>
+    <div class="way"><div class="in">
+        @if (t is not null)
+        {
+            @foreach (var s in stages)
+            {
+                <div class="st @(s <= t.Stage ? "ok" : "")" style="right:@(14 + stages.IndexOf(s) * 72 / (stages.Count - 1))%">@(s switch { TripStage.HeadingToPickup => "رايح تحمّل", TripStage.Loaded => "حمّلت من " + t.Load.FromCity, TripStage.AtBorder => t.Load.BorderCrossing, _ => "وصلت " + t.Load.ToCity })</div>
+            }
+        }
+        <div class="rig" id="rig" data-from="@from" style="right:@Html.Raw(t is null ? "clamp(8px,calc(14% - var(--tw)/2),50%)" : Right(t.Stage))"><b>حمولة</b>
+            @foreach (var w in wheels)
+            {
+                <s style="left:@((w.X - 300) / 110.0m)%;top:@((w.Y - 30) / 2.96m)%;background-position:calc(var(--tw)*-@((w.X - 300) / 11000m)) calc(var(--tw)*-@((w.Y - 30) / 1100m))"></s>
+            }
+        </div>
+    </div></div>
+</section>

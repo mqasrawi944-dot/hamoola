@@ -1,0 +1,18 @@
+@model DocsVm
+@foreach (var type in Model.Types)
+{
+    var d = Model.User.Documents.SingleOrDefault(x => x.Type == type);
+    <div class="paper">
+        <div><b>@type.Ar() @if (!type.IsRequired()) { <small>(اختياري)</small> }</b>
+            @if (d?.Status == VerificationStatus.Rejected) { <small class="why">@d.RejectReason</small> }
+            @if (d is not null) { <small><a href="/Files/@d.Id" target="_blank" rel="noopener">شوف الملف</a></small> }
+        </div>
+        <div class="end">
+            <span class="pill @(d is null ? "" : d.Status.Pill())">@(d is null ? "مش مرفوعة" : d.Status == VerificationStatus.Approved ? "موثّقة" : d.Status == VerificationStatus.Rejected ? "مرفوضة" : "قيد المراجعة")</span>
+            <form asp-action="Upload" method="post" enctype="multipart/form-data" data-ask="@(d?.Status == VerificationStatus.Approved && type.IsRequired() ? "إذا غيّرت وثيقة موثّقة، حسابك بيرجع قيد المراجعة. نكمّل؟" : null)">
+                <input type="hidden" name="type" value="@type" />
+                <div class="up"><span>@(d is null ? "+ ارفع" : "تغيير")</span><input type="file" name="file" aria-label="ارفع @type.Ar()" accept="image/jpeg,image/png,image/webp@(type.ImageOnly() ? "" : ",application/pdf")"></div>
+            </form>
+        </div>
+    </div>
+}

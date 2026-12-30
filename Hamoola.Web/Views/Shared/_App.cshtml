@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><partial name="_Head" /></head>
+<body>
+<div class="app">
+    @if (User.Identity!.IsAuthenticated)
+    {
+        @await Component.InvokeAsync("TopNav")
+        @if (User.IsInRole(Roles.Driver))
+        {
+            @await Component.InvokeAsync("TripStrip")
+        }
+    }
+    <div class="wrap content">@RenderBody()</div>
+    @{
+        var error = TempData["err"] as string;
+        var message = error ?? TempData["ok"] as string;
+    }
+    @if (message is not null)
+    {
+        <div class="toast @(error is null ? "" : "bad")" id="toast" role="status">@message <button type="button" data-toast>تمام</button></div>
+    }
+</div>
+<script src="~/js/app.js" asp-append-version="true"></script>
+</body>
+</html>

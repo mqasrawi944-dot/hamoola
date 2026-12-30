@@ -1,0 +1,44 @@
+@model LoadDetailsVm
+@{
+    var l = Model.Card.Load; var bid = Model.Card.MyBid; var truck = Model.Driver.Truck;
+    var mid = Math.Round((l.PriceMin + l.PriceMax) / 20) * 10;
+    decimal[] quick = [l.PriceMin, mid, l.PriceMax];
+}
+<button class="ic x" type="button" data-close aria-label="إغلاق"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
+<h2>@l.Goods</h2>
+<p>@l.FromCity إلى @l.ToCity</p>
+<dl>
+    <dt>التحميل</dt><dd>@l.LoadDate.Day()</dd>
+    <dt>الوزن</dt><dd>@l.Tons.Num() طن</dd>
+    <dt>الشاحنة</dt><dd>@l.TruckType.Ar()</dd>
+    <dt>الطريق</dt><dd>@l.DistanceKm.Num() كم@(l.BorderCrossing is null ? "" : "، " + l.BorderCrossing)</dd>
+    <dt>التاجر</dt><dd>@l.Company.CompanyName <span class="pill g">موثّق</span></dd>
+    @if (l.Notes is not null) { <dt>ملاحظات</dt><dd>@l.Notes</dd> }
+</dl>
+@if (Model.Driver.Status != VerificationStatus.Approved)
+{
+    <p class="note">بتقدر تقدّم سعرك بعد ما نوثّق حسابك.</p>
+}
+else if (l.Tons > truck.MaxTons)
+{
+    <p class="note">وزنها أعلى من حمولة شاحنتك (@truck.MaxTons.Num() طن).</p>
+}
+else if (bid?.Status == BidStatus.Rejected)
+{
+    <p class="note">التاجر رفض عرضك على هاي الحمولة.</p>
+}
+else
+{
+    @if (l.TruckType != truck.Type) { <p class="err">انتبه: الحمولة بدها @l.TruckType.Ar() وشاحنتك @truck.Type.Ar().</p> }
+    @if (bid is not null) { <p class="note">عرضك وصل التاجر: <b>@bid.Amount.Money()</b>. بتقدر تعدّله لحد ما يرد.</p> }
+    <form class="bid" asp-controller="Driver" asp-action="Bid" method="post">
+        <input type="hidden" name="loadId" value="@l.Id" />
+        <label for="b-pay">سعرك</label>
+        <div class="f"><input id="b-pay" name="amount" class="num" inputmode="decimal" autocomplete="off" required data-km="@l.DistanceKm" value="@bid?.Amount.ToString("0.##")" placeholder="@mid.ToString("0")"><span>د.أ</span></div>
+        <div class="quick3">@foreach (var v in quick) { <button type="button" data-pay="@v.ToString("0.##")">@v.Num()</button> }</div>
+        <p class="hint" id="b-km">اختار سعر أو اكتب سعرك</p>
+        <label for="b-note">ملاحظة للتاجر (اختياري)</label>
+        <div class="f"><input id="b-note" name="note" maxlength="120" autocomplete="off" value="@bid?.Note" placeholder="مثال: جاهز من الصبح"></div>
+        <button class="cta">@(bid is null ? "قدّم سعرك" : "حدّث العرض")</button>
+    </form>
+}

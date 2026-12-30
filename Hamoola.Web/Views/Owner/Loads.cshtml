@@ -1,0 +1,10 @@
+@model List<Load>
+@{ ViewData["Title"] = "الحمولات"; }
+<h1>كل الحمولات</h1>
+<div class="list" style="margin-top:16px">
+    @foreach (var l in Model)
+    {
+        <div class="row"><div><h3>@l.FromCity إلى @l.ToCity</h3><div class="meta"><span>@l.Goods، @l.Tons.Num() طن</span><span>@l.Company.CompanyName</span><span>التحميل <b>@l.LoadDate.Day()</b></span>@if (l.Trip is not null) { <span>السائق <b>@l.Trip.Driver.User.FullName</b></span> }</div></div>
+            <span class="pill @l.Status.Pill()">@l.Status.Ar()</span><span class="big">@(l.Trip is null ? $"{l.PriceMin.Num()} – {l.PriceMax.Num()}" : l.Trip.Price.Money())</span></div>
+    }
+</div>

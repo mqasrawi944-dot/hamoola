@@ -1,0 +1,23 @@
+@model LoadFormVm
+@{ var edit = Model.Id > 0; ViewData["Title"] = edit ? "تعديل حمولة" : "نزّل حمولة"; }
+<div class="box formbox">
+    <h1>@(edit ? "عدّل الحمولة" : "نزّل حمولة")</h1>
+    <p>كل ما كانت التفاصيل أوضح، العروض بتكون أدق.</p>
+    <form method="post" asp-action="@(edit ? "Edit" : "Create")" asp-route-id="@(edit ? Model.Id : null)">
+        <div class="fg">
+            <div class="c3"><label asp-for="FromCity"></label><div class="f"><input asp-for="FromCity" placeholder="مثال: دير علا"></div><span asp-validation-for="FromCity"></span></div>
+            <div class="c3"><label asp-for="ToCity"></label><div class="f"><input asp-for="ToCity" placeholder="مثال: الرياض"></div><span asp-validation-for="ToCity"></span></div>
+            <div class="c2 half1"><label asp-for="Region"></label><div class="f"><select asp-for="Region"><option value="">اختار</option>@foreach (var r in Enum.GetValues<Region>()) { <option value="@r">@r.Ar()</option> }</select></div><span asp-validation-for="Region"></span></div>
+            <div class="c2 half1" data-gate><label asp-for="BorderCrossing"></label><div class="f"><select asp-for="BorderCrossing"><option value="">اختار</option>@foreach (var c in Labels.Crossings) { <option>@c</option> }</select></div><span asp-validation-for="BorderCrossing"></span></div>
+            <div class="c2"><label asp-for="DistanceKm"></label><div class="f"><input asp-for="DistanceKm" type="text" inputmode="numeric" class="num" placeholder="1320"><span>كم</span></div><span asp-validation-for="DistanceKm"></span></div>
+            <div class="c3"><label asp-for="Goods"></label><div class="f"><input asp-for="Goods" placeholder="مثال: بندورة وخيار"></div><span asp-validation-for="Goods"></span></div>
+            <div class="c3"><label asp-for="LoadDate"></label><div class="f"><input asp-for="LoadDate" type="date" min="@Clock.Today.ToString("yyyy-MM-dd")"></div><span asp-validation-for="LoadDate"></span></div>
+            <div class="c3 half1"><label asp-for="Tons"></label><div class="f"><input asp-for="Tons" type="text" inputmode="decimal" class="num" placeholder="22"><span>طن</span></div><span asp-validation-for="Tons"></span></div>
+            <div class="c3 half1"><label asp-for="TruckType"></label><div class="f"><select asp-for="TruckType"><option value="">اختار</option>@foreach (var t in Enum.GetValues<TruckType>()) { <option value="@t">@t.Ar()</option> }</select></div><span asp-validation-for="TruckType"></span></div>
+            <div class="c3 half1"><label asp-for="PriceMin"></label><div class="f"><input asp-for="PriceMin" type="text" inputmode="decimal" class="num" placeholder="900"><span>د.أ</span></div><span asp-validation-for="PriceMin"></span></div>
+            <div class="c3 half1"><label asp-for="PriceMax"></label><div class="f"><input asp-for="PriceMax" type="text" inputmode="decimal" class="num" placeholder="1050"><span>د.أ</span></div><span asp-validation-for="PriceMax"></span></div>
+            <div class="c6"><label asp-for="Notes"></label><div class="f"><textarea asp-for="Notes" rows="3" placeholder="مثال: التحميل بعد الساعة 6 المغرب"></textarea></div><span asp-validation-for="Notes"></span></div>
+        </div>
+        <p style="margin-top:18px"><button class="cta">@(edit ? "احفظ التعديل" : "نزّل الحمولة")</button></p>
+    </form>
+</div>

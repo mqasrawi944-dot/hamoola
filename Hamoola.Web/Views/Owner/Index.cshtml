@@ -1,0 +1,7 @@
+@model OwnerHomeVm
+@{ ViewData["Title"] = "المراجعة"; }
+<h1>لوحة المدير</h1>
+<div class="facts"><div>سائقين<b>@Model.Drivers</b></div><div>شركات<b>@Model.Companies</b></div><div>حمولات مفتوحة<b>@Model.OpenLoads</b></div><div>رحلات شغالة<b>@Model.ActiveTrips</b></div><div>قيمة اللي انسلّم<b>@Model.DeliveredTotal.Money()</b></div></div>
+<h2 style="margin-bottom:12px">حسابات بدها مراجعة</h2>
+@if (Model.Waiting.Count == 0) { <div class="empty"><i></i><h2>ما في إشي بدّه مراجعة</h2><p>أي حساب جديد بيطلع هون.</p></div> }
+<div class="list">@foreach (var u in Model.Waiting) { <partial name="_AccountRow" model="u" /> }</div>

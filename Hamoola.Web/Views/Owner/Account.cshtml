@@ -1,0 +1,41 @@
+@model AppUser
+@{
+    var status = Model.Driver?.Status ?? Model.Company!.Status; var name = Model.Company?.CompanyName ?? Model.FullName; ViewData["Title"] = name;
+    var pending = Model.Documents.Count(d => d.Status == VerificationStatus.Pending);
+    var types = Model.Driver is null ? Labels.CompanyDocs : Labels.DriverDocs;
+}
+<div class="phead"><h1>@name <span class="pill @status.Pill()">@status.Ar()</span></h1>
+    @if (pending > 0) { <form asp-action="Review" asp-route-id="@Model.Id" method="post" data-ask="تقبل كل الوثائق اللي قيد المراجعة؟"><input type="hidden" name="approve" value="true" /><button class="cta">اقبل الكل (@pending)</button></form> }</div>
+@if (TempData["temp"] is string temp) { <div class="warn"><span>كلمة المرور المؤقتة: <b dir="ltr" style="font-size:20px">@temp</b>. أعطيها لصاحب الحساب، ما رح تظهر مرة ثانية.</span></div> }
+<div class="half">
+    <div class="box"><h2>المعلومات</h2>
+        <dl><dt>الاسم</dt><dd>@Model.FullName</dd><dt>الهاتف</dt><dd><bdi dir="ltr">0@(Model.PhoneNumber)</bdi></dd><dt>المدينة</dt><dd>@Model.City</dd>
+        @if (Model.Driver is { } d)
+        {
+            <dt>الرقم الوطني</dt><dd>@d.NationalId</dd><dt>الشاحنة</dt><dd>@d.Truck.Make @d.Truck.Model @d.Truck.Year، @d.Truck.Type.Ar()</dd><dt>الحمولة</dt><dd>@d.Truck.MaxTons.Num() طن</dd><dt>اللوحة</dt><dd><bdi dir="ltr">@d.Truck.Plate</bdi></dd>
+        }
+        @if (Model.Company is { } c)
+        {
+            <dt>السجل التجاري</dt><dd>@c.CommercialReg</dd><dt>البضاعة</dt><dd>@c.GoodsTypes</dd><dt>الوجهات</dt><dd>@c.Destinations</dd><dt>موقع التحميل</dt><dd>@c.LoadingLocation</dd>
+        }
+        </dl>
+        <form asp-action="ResetPassword" asp-route-id="@Model.Id" method="post" data-ask="تعمل كلمة مرور جديدة؟ القديمة بتبطّل تشتغل."><button class="ghost s">كلمة مرور مؤقتة</button></form>
+    </div>
+    <div class="box"><h2>الوثائق</h2>
+        @foreach (var type in types)
+        {
+            var doc = Model.Documents.SingleOrDefault(x => x.Type == type);
+            if (doc is null) { if (type.IsRequired()) { <div class="paper"><b>@type.Ar()</b><span class="pill r">ناقصة</span></div> } continue; }
+            <div class="rev">
+                @if (doc.ContentType == "application/pdf") { <a class="pdf" href="/Files/@doc.Id" target="_blank" rel="noopener">PDF</a> }
+                else { <a href="/Files/@doc.Id" target="_blank" rel="noopener"><img src="/Files/@doc.Id" alt="@type.Ar()" loading="lazy"></a> }
+                <div><b>@type.Ar()</b> <span class="pill @doc.Status.Pill()">@(doc.Status == VerificationStatus.Approved ? "موثّقة" : doc.Status == VerificationStatus.Rejected ? "مرفوضة" : "قيد المراجعة")</span>
+                    @if (doc.RejectReason is not null) { <small class="why">@doc.RejectReason</small> }
+                    <div class="acts">
+                        @if (doc.Status != VerificationStatus.Approved) { <form asp-action="Review" asp-route-id="@Model.Id" method="post"><input type="hidden" name="docId" value="@doc.Id" /><input type="hidden" name="approve" value="true" /><button class="ghost s">اقبل</button></form> }
+                        @if (doc.Status != VerificationStatus.Rejected) { <form asp-action="Review" asp-route-id="@Model.Id" method="post"><input type="hidden" name="docId" value="@doc.Id" /><input type="hidden" name="approve" value="false" /><input type="text" name="reason" required maxlength="200" placeholder="سبب الرفض" aria-label="سبب الرفض"><button class="ghost s">ارفض</button></form> }
+                    </div></div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,53 @@
+@model DriverLoadsVm
+@{
+    ViewData["Title"] = "الحمولات";
+    var f = Model.Filter;
+    Region?[] regions = [null, Region.SaudiArabia, Region.Iraq, Region.Gulf, Region.Jordan, Region.Europe];
+}
+@if (Model.Driver.Status != VerificationStatus.Approved)
+{
+    <div class="warn"><span>@if (Model.Driver.Status == VerificationStatus.Rejected) { <b>في وثيقة بدها إعادة رفع.</b> } else { <b>حسابك قيد التوثيق.</b> } تصفّح الحمولات براحتك، وبتقدر تقدّم سعر بعد التوثيق.</span><a class="ghost s" asp-action="Truck">شوف وثائقك</a></div>
+}
+<h1>@Labels.LoadsText(Model.Loads.Count) @(Model.Loads.Count == 0 ? "" : f.All ? "متاحة" : "بتناسب شاحنتك")</h1>
+<form class="filters" method="get" asp-action="Index" data-auto>
+    <div class="chips" role="group" aria-label="الوجهة">
+        @foreach (var r in regions)
+        {
+            <label><input type="radio" name="Region" value="@r" checked="@(f.Region == r)">@(r?.Ar() ?? "الكل")</label>
+        }
+    </div>
+    <label class="find"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg><input name="Q" value="@f.Q" type="search" placeholder="دوّر على مدينة أو بضاعة" aria-label="بحث"></label>
+    <label class="cool"><span>كل الشاحنات</span><input type="checkbox" role="switch" name="All" value="true" checked="@f.All"></label>
+    <select name="Sort" aria-label="الترتيب">
+        @foreach (var (v, text) in new[] { ("day", "أقرب تحميل"), ("pay", "أعلى سعر"), ("few", "أقل منافسة") })
+        {
+            <option value="@v" selected="@(f.Sort == v)">@text</option>
+        }
+    </select>
+</form>
+<div class="two">
+    <div class="list">
+        @foreach (var c in Model.Loads)
+        {
+            var l = c.Load;
+            <a class="load @(c == Model.Selected ? "sel" : "")" data-id="@l.Id" asp-action="Index" asp-route-id="@l.Id" asp-route-All="@f.All" asp-route-Region="@f.Region" asp-route-Q="@f.Q" asp-route-Sort="@f.Sort">
+                <div class="plate"><span>@l.FromCity</span><span>@l.ToCity<small>@l.DistanceKm.Num() كم</small></span></div>
+                <div><h3>@l.Goods</h3>
+                    <div class="meta"><span>التحميل <b>@l.LoadDate.Day()</b></span><span><b>@l.Tons.Num()</b> طن</span><span>شاحنة <b>@l.TruckType.Ar()</b></span>@if (l.BorderCrossing is not null) { <span>@l.BorderCrossing</span> }</div>
+                    @if (c.MyBid is not null) { <span class="pill @c.MyBid.Status.Pill()">قدّمت @c.MyBid.Amount.Money()</span> }
+                    else if (!c.Fits) { <span class="pill">ما بتناسب شاحنتك</span> }
+                </div>
+                <div class="amt"><span>السعر المتوقع</span><b><bdi dir="ltr">@l.PriceMin.Num() – @l.PriceMax.Num()</bdi></b><span>@Labels.BidsText(c.BidCount)</span></div>
+            </a>
+        }
+        @if (Model.Loads.Count == 0)
+        {
+            <div class="empty"><i></i><h2>ما في حمولات بهاي الفلاتر</h2><p>جرّب وجهة ثانية، أو شوف كل الحمولات.</p><a class="cta" asp-action="Index" asp-route-All="true">كل الحمولات</a></div>
+        }
+    </div>
+    @if (Model.Selected is not null)
+    {
+        <aside class="box side @(f.Id == Model.Selected.Load.Id ? "open" : "")" id="side" aria-label="تفاصيل الحمولة"><partial name="_LoadDetails" model="new LoadDetailsVm(Model.Selected, Model.Driver)" /></aside>
+        <div class="shade2" id="shade2"></div>
+    }
+</div>

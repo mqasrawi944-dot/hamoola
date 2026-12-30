@@ -1,0 +1,9 @@
+@model AppUser
+@{ ViewData["Title"] = "شاحنتي"; var t = Model.Driver!.Truck; }
+<h1>شاحنتي ووثائقي</h1>
+<div class="half">
+    <div class="box"><div class="rigpic"><i></i></div><h2>@t.Make @t.Model</h2>
+        <dl><dt>النوع</dt><dd>@t.Type.Ar()</dd><dt>سنة الصنع</dt><dd>@t.Year</dd><dt>الحمولة القصوى</dt><dd>@t.MaxTons.Num() طن</dd><dt>رقم اللوحة</dt><dd><bdi dir="ltr">@t.Plate</bdi></dd></dl></div>
+    <div class="box"><h2>الوثائق</h2><p>@(Model.Driver.Status switch { VerificationStatus.Approved => "حسابك موثّق، وبتقدر تقدّم عروض.", VerificationStatus.Rejected => "في وثيقة مرفوضة. اقرأ السبب وارفعها من جديد.", _ => "عم نراجع وثائقك، وبيوصلك إشعار أول ما نخلص." })</p>
+        <div style="margin-top:12px"><partial name="_Documents" model="new DocsVm(Model, Labels.DriverDocs, true)" /></div></div>
+</div>
